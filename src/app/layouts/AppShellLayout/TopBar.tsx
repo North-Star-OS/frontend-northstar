@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Bell, Menu, Search } from "lucide-react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "@/shared/auth/AuthContext";
 
 export function TopBar({
@@ -13,12 +13,20 @@ export function TopBar({
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const params = new URLSearchParams();
     if (search.trim()) params.set("q", search.trim());
+    const currentParams = new URLSearchParams(location.search);
+    if (user?.role.scope !== "platform") {
+      for (const key of ["year", "term"]) {
+        const value = currentParams.get(key);
+        if (value) params.set(key, value);
+      }
+    }
     const base = user?.role.scope === "platform" ? "/admin/institutions" : `/institutions/${user?.institutionId}/users`;
     navigate(`${base}${params.size ? `?${params.toString()}` : ""}`);
   }

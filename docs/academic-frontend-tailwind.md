@@ -202,11 +202,13 @@ FA-0: foundation
 
 Needs backend S-0 and M-1.
 
-[ ] Audit report approved
+[x] Audit report approved
 [ ] Sidebar items and route guards use screen permissions; add each item with its story
-[ ] Year and term selectors, status badge and read-only banner work and have tests
-[ ] Error mapping and any shared components needed by FA-1 exist
-[ ] With no year, authorised users see "Create academic year"
+[x] Year and term selectors, status badge and read-only banner work and have tests
+[x] Error mapping and any shared components needed by FA-1 exist
+[x] With no year, authorised users see "Create academic year"
+
+FA-0 note: no academic destination links or routes were added; each will be added with its screen story. The remaining checkbox is therefore not yet applicable.
 FA-1: academic years
 
 Needs M-1. APIs: POST, GET :i/academic-years; GET, PATCH, DELETE :i/academic-years/:yearId; POST .../activate, .../close.

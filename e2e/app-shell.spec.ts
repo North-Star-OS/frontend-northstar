@@ -1,4 +1,41 @@
 import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+const institutionId = "65a000000000000000000001";
+
+function mockInstitution(scope: "institution" | "platform", permissions: string[]) {
+  return {
+    id: "65a000000000000000000002",
+    name: scope === "platform" ? "Priya Sharma" : "Priya Sharma",
+    email: "priya@example.test",
+    phone: null,
+    status: "active",
+    institutionId: scope === "platform" ? null : institutionId,
+    institution: scope === "platform" ? null : { id: institutionId, name: "Northstar Academy", type: "college" as const },
+    role: { id: "65a000000000000000000003", key: scope === "platform" ? "super_admin" : "principal", name: scope === "platform" ? "Super admin" : "Principal", scope },
+    permissions,
+  };
+}
+
+async function signInMockInstitution(page: Page, scope: "institution" | "platform", permissions: string[]) {
+  await page.route("**/api/v1/auth/refresh", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ data: { accessToken: "playwright-access-token" } }),
+  }));
+  await page.route("**/api/v1/auth/me", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ data: mockInstitution(scope, permissions) }),
+  }));
+  await page.route(`**/api/v1/institutions/${institutionId}**`, (route) => {
+    const url = new URL(route.request().url());
+    const data = url.pathname.endsWith("/academic-years")
+      ? [{ id: "year-active", institutionId, name: "2026–27", startDate: "2026-04-01", endDate: "2027-03-31", status: "active", version: 1 }, { id: "year-closed", institutionId, name: "2025–26", startDate: "2025-04-01", endDate: "2026-03-31", status: "closed", version: 2 }]
+      : { id: institutionId, name: "Northstar Academy", code: "NORTHSTAR", type: "college", email: null, phone: null, status: "active", principal: { name: "Priya Sharma", email: "priya@example.test", status: "active" } };
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(url.pathname.endsWith("/academic-years") ? { data, meta: { page: 1, limit: 100, total: data.length } } : { data }) });
+  });
+}
 
 async function unauthenticatedBackend(page: import("@playwright/test").Page) {
   await page.route("**/api/v1/auth/refresh", (route) =>
@@ -42,4 +79,42 @@ test("unknown protected paths still require a session", async ({ page }) => {
   await page.goto("/missing-page");
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+});
+
+test("academic context is polished and responsive at phone and desktop widths", async ({ page }, testInfo) => {
+  await signInMockInstitution(page, "institution", ["institution:read", "academicYear:read", "institution:update", "institution:status"]);
+  for (const viewport of [
+    { width: 360, height: 900, name: "360px" },
+    { width: 1440, height: 960, name: "1440px" },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto(`/institutions/${institutionId}?year=year-closed&term=3`);
+    await expect(page.getByRole("heading", { name: "Northstar Academy" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Academic year" })).toHaveValue("year-closed");
+    await expect(page.getByText("closed", { exact: true })).toBeVisible();
+    await expect(page.getByRole("spinbutton", { name: "Academic term" })).toHaveValue("3");
+    await expect(page.getByRole("status", { name: "2025–26 read-only notice" })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`fa0-academic-context-${viewport.name}.png`), fullPage: true });
+  }
+});
+
+test("platform viewers get institution type from the existing institution endpoint", async ({ page }) => {
+  await signInMockInstitution(page, "platform", ["institution:read", "academicYear:read"]);
+  await page.goto(`/institutions/${institutionId}`);
+  await expect(page.getByRole("heading", { name: "Northstar Academy" })).toBeVisible();
+  await expect(page.getByRole("spinbutton", { name: "Academic term" })).toBeVisible();
+});
+
+test("users without academic-year permission see no academic selector and make no year request", async ({ page }) => {
+  let academicYearRequests = 0;
+  await signInMockInstitution(page, "institution", ["institution:read"]);
+  await page.route(`**/api/v1/institutions/${institutionId}/academic-years**`, (route) => {
+    academicYearRequests += 1;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [], meta: { page: 1, limit: 100, total: 0 } }) });
+  });
+  await page.goto(`/institutions/${institutionId}`);
+  await expect(page.getByRole("heading", { name: "Northstar Academy" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Academic context" })).toHaveCount(0);
+  expect(academicYearRequests).toBe(0);
 });

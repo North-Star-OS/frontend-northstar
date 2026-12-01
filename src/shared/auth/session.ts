@@ -5,6 +5,7 @@ export type SessionUser = {
   phone: string | null;
   status: string;
   institutionId: string | null;
+  institution: { id: string; name: string; type: "school" | "college" } | null;
   role: {
     id: string;
     key?: string;

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet, useLocation } from "react-router";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
+import { AcademicContextBar } from "./AcademicContextBar";
 
 export function AppShellLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -26,6 +27,7 @@ export function AppShellLayout() {
       <Sidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
       <main className="min-h-screen min-w-0 px-4 pb-8 pt-[94px] sm:px-6 md:ml-[252px] md:px-[39px]">
         <div className="mx-auto max-w-[1500px]">
+          <AcademicContextBar />
           <Outlet />
         </div>
       </main>
