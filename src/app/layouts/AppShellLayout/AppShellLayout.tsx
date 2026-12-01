@@ -27,6 +27,8 @@ export function AppShellLayout() {
                   ? "Teachers"
                   : location.pathname.includes("/classes")
                     ? "Classes"
+                    : location.pathname.includes("/students")
+                      ? "Students"
             : location.pathname.endsWith("/edit")
               ? "Edit institution"
               : "Overview";

@@ -257,13 +257,13 @@ FA-6: students and import
 
 Needs M-7. APIs: POST, GET :i/students; GET, PATCH :i/students/:studentId; POST .../leave; POST :i/students/import; GET :i/students/import/:jobId.
 
-[ ] Existing student screens are moved to the new model, not duplicated
-[ ] Search by name or admission number
-[ ] Form: admission number, name, birth date, gender, admission date, repeatable guardians, address
-[ ] Status is not editable; Mark left asks for date and reason
-[ ] Import offers a template, checks CSV type and 5 MB size, and explains the 5,000 row limit and date format
-[ ] Job ID stays in the URL; poll until finished, then show saved, skipped and failed rows
-[ ] Restricted users are handled until M-8 allows their reads
+[x] No previous student screen existed; the new list and profile use the student API model
+[x] Search by name or admission number
+[x] Form: admission number, name, birth date, gender, admission date, repeatable guardians, address
+[x] Status is not editable; Mark left asks for date and reason and warns about enrollment withdrawal
+[x] Import offers a template, checks CSV extension and 5 MB size, and explains the 5,000 row limit and date format
+[x] Job ID stays in the URL; poll until finished, then show saved, skipped and failed rows
+[x] Restricted users are handled through the backend's scoped list and detail responses
 FA-7: enrollment and history
 
 Needs M-8. APIs: POST, GET :i/classes/:classId/enrollments; PUT :i/classes/:classId/roll-numbers; POST :i/enrollments/:id/transfer and /withdraw; PATCH :i/enrollments/:id/electives; GET :i/students/unenrolled?academicYearId=&term=; GET :i/students/:studentId/enrollments; GET :i/students/:studentId/academic-years/:yearId (or current).

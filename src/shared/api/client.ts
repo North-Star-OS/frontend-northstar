@@ -45,15 +45,12 @@ export async function apiRequest<T>(
   init?: RequestOptions,
 ): Promise<T> {
   const { skipAuth = false, skipRefresh = false, ...requestInit } = init ?? {};
-  const request = (token: string | null) => fetch(`${env.VITE_API_BASE_URL}${path}`, {
-    ...requestInit,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(token && !skipAuth ? { Authorization: `Bearer ${token}` } : {}),
-      ...requestInit.headers,
-    },
-  });
+  const request = (token: string | null) => {
+    const headers = new Headers(requestInit.headers);
+    if (!(requestInit.body instanceof FormData) && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    if (token && !skipAuth) headers.set("Authorization", `Bearer ${token}`);
+    return fetch(`${env.VITE_API_BASE_URL}${path}`, { ...requestInit, credentials: "include", headers });
+  };
   const usedToken = skipAuth ? null : session.getAccessToken();
   let response = await request(usedToken);
 

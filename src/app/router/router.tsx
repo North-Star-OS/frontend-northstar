@@ -28,6 +28,8 @@ const TeacherDetailPage = lazy(() => import("@/features/teachers").then((m) => (
 const TeacherFormPage = lazy(() => import("@/features/teachers").then((m) => ({ default: m.TeacherFormPage })));
 const ClassListPage = lazy(() => import("@/features/classes").then((m) => ({ default: m.ClassListPage })));
 const ClassDetailPage = lazy(() => import("@/features/classes").then((m) => ({ default: m.ClassDetailPage })));
+const StudentListPage = lazy(() => import("@/features/students").then((m) => ({ default: m.StudentListPage })));
+const StudentDetailPage = lazy(() => import("@/features/students").then((m) => ({ default: m.StudentDetailPage })));
 
 function Screen({ children }: { children: React.ReactNode }) { return <Suspense fallback={<RouteLoading />}>{children}</Suspense>; }
 function HomeRedirect() { const { user } = useAuth(); if (!user) return <RouteLoading />; return <Navigate replace to={user.role.scope === "platform" ? "/admin" : `/institutions/${user.institutionId}`} />; }
@@ -49,6 +51,8 @@ const routes: RouteObject[] = [
     { path: "institutions/:institutionId/teachers/:teacherId/edit", element: <InstitutionScope><RequirePermission permission="teacher:update"><Screen><TeacherFormPage mode="edit" /></Screen></RequirePermission></InstitutionScope> },
     { path: "institutions/:institutionId/classes", element: <InstitutionScope><RequirePermission permission="class:read"><Screen><ClassListPage /></Screen></RequirePermission></InstitutionScope> },
     { path: "institutions/:institutionId/classes/:classId", element: <InstitutionScope><RequirePermission permission="class:read"><Screen><ClassDetailPage /></Screen></RequirePermission></InstitutionScope> },
+    { path: "institutions/:institutionId/students", element: <InstitutionScope><RequirePermission permission="student:read"><Screen><StudentListPage /></Screen></RequirePermission></InstitutionScope> },
+    { path: "institutions/:institutionId/students/:studentId", element: <InstitutionScope><RequirePermission permission="student:read"><Screen><StudentDetailPage /></Screen></RequirePermission></InstitutionScope> },
     { path: "admin", element: <PlatformOnly><Outlet /></PlatformOnly>, children: [
       { index: true, element: <RequirePermission permission="institution:read"><Screen><DashboardPage /></Screen></RequirePermission> },
       { path: "institutions", element: <RequirePermission permission="institution:read"><Screen><InstitutionListPage /></Screen></RequirePermission> },

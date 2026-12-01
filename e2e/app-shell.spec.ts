@@ -403,3 +403,35 @@ test("class subjects tab supports editable assignments, missing teachers and cop
   await page.getByRole("button", { name: "Remove assignment" }).click();
   await expect(page.getByText("Subject assignment removed.")).toBeVisible();
 });
+
+test("student records support search, duplicate feedback, leave and responsive layout", async ({ page }, testInfo) => {
+  await signInMockInstitution(page, "institution", ["institution:read", "student:read", "student:create", "student:update"]);
+  const rows = [{ id: "65a000000000000000000601", institutionId, admissionNo: "STU-2026-0142", name: "Aarav Mehta", dob: "2015-03-04", gender: "male", admissionDate: "2026-04-01", guardians: [], status: "active" }];
+  let sentCreate: Record<string, unknown> | undefined; let sentLeave: Record<string, unknown> | undefined; let listQuery = "";
+  await page.route(`**/api/v1/institutions/${institutionId}/students**`, async (route) => {
+    const url = new URL(route.request().url()); const method = route.request().method();
+    if (url.pathname.endsWith("/leave")) { sentLeave = route.request().postDataJSON() as Record<string, unknown>; rows[0]!.status = "left"; return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: rows[0] }) }); }
+    if (method === "POST") { sentCreate = route.request().postDataJSON() as Record<string, unknown>; return route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: { code: "DUPLICATE_ADMISSION_NO", message: "Admission number is already in use" } }) }); }
+    listQuery = url.search; return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: rows, meta: { page: Number(url.searchParams.get("page") || 1), limit: Number(url.searchParams.get("limit") || 20), total: rows.length } }) });
+  });
+  for (const viewport of [{ width: 360, height: 900, name: "360px" }, { width: 1440, height: 960, name: "1440px" }]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto(`/institutions/${institutionId}/students?q=Aarav`);
+    await expect(page.getByRole("heading", { name: "Students" })).toBeVisible();
+    await expect(page.getByText("Aarav Mehta")).toBeVisible();
+    await expect.poll(() => listQuery).toContain("q=Aarav");
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`fa6-students-${viewport.name}.png`), fullPage: true });
+  }
+  await page.getByRole("button", { name: "Add student" }).first().click();
+  await page.getByLabel("Admission number").fill("stu-2026-0142"); await page.getByLabel("Full name").fill("New Student");
+  await page.getByLabel("Date of birth").fill("2014-01-10"); await page.getByLabel("Gender").selectOption("female");
+  await page.getByRole("button", { name: "Create student" }).click();
+  await expect(page.getByRole("alert")).toContainText("already in use");
+  expect(sentCreate).toMatchObject({ admissionNo: "STU-2026-0142", name: "New Student", gender: "female" });
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Mark left" }).click();
+  await page.getByLabel("Reason").fill("Moved to another city");
+  await page.getByRole("button", { name: "Mark as left" }).click();
+  expect(sentLeave).toMatchObject({ reason: "Moved to another city" });
+});
