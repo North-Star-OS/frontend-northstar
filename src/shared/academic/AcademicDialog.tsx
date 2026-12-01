@@ -10,7 +10,7 @@ export function AcademicDialog({ open, title, onClose, children, size = "md" }: 
   size?: "md" | "lg";
 }) {
   return (
-    <Dialog open={open} onClose={onClose} className="relative z-50">
+    <Dialog open={open} onClose={onClose} className="fixed inset-0 z-50">
       <div className="fixed inset-0 bg-ink/35 transition-opacity" aria-hidden="true" />
       <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-3 sm:p-6">
         <DialogPanel className={`w-full ${size === "lg" ? "max-w-3xl" : "max-w-lg"} rounded-2xl border border-line bg-white shadow-xl`}>

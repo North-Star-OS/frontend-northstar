@@ -19,6 +19,10 @@ export function AppShellLayout() {
             ? "Roles"
           : location.pathname.includes("/academic-years")
             ? "Academic years"
+            : location.pathname.includes("/departments")
+              ? "Departments"
+              : location.pathname.includes("/subjects")
+                ? "Subjects"
             : location.pathname.endsWith("/edit")
               ? "Edit institution"
               : "Overview";

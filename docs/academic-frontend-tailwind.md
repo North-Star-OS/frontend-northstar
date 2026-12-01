@@ -222,10 +222,10 @@ FA-2: departments and subjects
 
 Needs M-2 and M-3. APIs: :i/departments and :i/subjects, each with create, list, read, update, delete.
 
-[ ] Tables with create and edit in a modal; status editable only on update
-[ ] Codes are uppercased; duplicate and in-use errors are clear
-[ ] Subject filters for type, department and status
-[ ] Pickers offer only active records but still display an inactive current value
+[x] Tables with create and edit in a modal; status editable only on update
+[x] Codes are uppercased; duplicate and in-use errors are clear
+[x] Subject filters for type, department and status
+[x] Pickers offer only active records but still display an inactive current value
 FA-3: teachers
 
 Needs M-4. APIs: POST, GET :i/teachers; GET, PATCH :i/teachers/:teacherId; POST .../leave.

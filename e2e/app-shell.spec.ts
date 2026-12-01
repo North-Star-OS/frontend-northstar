@@ -142,3 +142,44 @@ test("academic years list is responsive and lifecycle actions show the required 
   await page.getByRole("textbox", { name: /Type 2026–27 to confirm/ }).fill("2026–27");
   await expect(page.getByRole("button", { name: "Close year" })).toBeEnabled();
 });
+
+test("subject catalogue keeps filters in the URL and preserves a failed create at phone and desktop widths", async ({ page }, testInfo) => {
+  await signInMockInstitution(page, "institution", ["institution:read", "subject:read", "subject:create", "subject:update", "subject:delete", "department:read", "department:create", "department:update"]);
+  const subjects = [
+    { id: "sub-1", institutionId, code: "MATH", name: "Mathematics", type: "theory", departmentId: "dep-1", status: "active", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" },
+  ];
+  await page.route(`**/api/v1/institutions/${institutionId}/subjects**`, (route) => {
+    if (route.request().method() === "POST") return route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: { code: "DUPLICATE_CODE", message: "Subject code is already in use", details: {} } }) });
+    const url = new URL(route.request().url());
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: subjects, meta: { page: Number(url.searchParams.get("page") ?? 1), limit: Number(url.searchParams.get("limit") ?? 20), total: subjects.length } }) });
+  });
+  await page.route(`**/api/v1/institutions/${institutionId}/departments**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [{ id: "dep-1", institutionId, code: "SCI", name: "Science", status: "active", hodTeacherId: null, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }], meta: { page: 1, limit: 100, total: 1 } }) }));
+  for (const viewport of [{ width: 360, height: 900, name: "360px" }, { width: 1440, height: 960, name: "1440px" }]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto(`/institutions/${institutionId}/subjects?status=active&type=theory`);
+    await expect(page.getByRole("heading", { name: "Subjects" })).toBeVisible();
+    await expect(page.getByText("Mathematics")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Filter by status" })).toHaveValue("active");
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`fa2-subjects-${viewport.name}.png`), fullPage: true });
+  }
+  await page.getByRole("button", { name: "Add subject" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Add subject" })).toBeVisible();
+  await expect(page.getByLabel("Record status")).toHaveCount(0);
+  await page.getByLabel("Name").fill("Advanced Mathematics");
+  await page.getByLabel("Code").fill("dup");
+  await page.getByRole("button", { name: "Add subject", exact: true }).last().click();
+  await expect(page.getByRole("alert")).toContainText("already in use");
+  await expect(page.getByLabel("Name")).toHaveValue("Advanced Mathematics");
+  await expect(page.getByLabel("Code")).toHaveValue("DUP");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.goto(`/institutions/${institutionId}/departments`);
+  await expect(page.getByRole("heading", { name: "Departments" })).toBeVisible();
+  await expect(page.getByText("Science")).toBeVisible();
+  await page.getByRole("button", { name: "Add department" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Add department" })).toBeVisible();
+  await expect(page.getByLabel("Record status")).toHaveCount(0);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Edit" }).click();
+  await expect(page.getByLabel("Record status")).toBeVisible();
+});
