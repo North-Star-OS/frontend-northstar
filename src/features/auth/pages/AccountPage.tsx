@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Link } from "react-router";
 import { ApiError } from "@/shared/api/ApiError";
 import { useAuth } from "@/shared/auth/AuthContext";
 import { useSnackbar } from "@/shared/notifications/NotificationProvider";
@@ -22,6 +23,7 @@ export function AccountPage() {
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const profile = useForm<ProfileValues>({ resolver: zodResolver(profileSchema), defaultValues: { name: user?.name ?? "", phone: user?.phone ?? "" } });
   const password = useForm<PasswordValues>({ resolver: zodResolver(changePasswordSchema) });
+  const teacherManaged = user?.role.key === "teacher";
 
   useEffect(() => { profile.reset({ name: user?.name ?? "", phone: user?.phone ?? "" }); }, [profile, user]);
 
@@ -49,11 +51,12 @@ export function AccountPage() {
       <section className="rounded-[10px] border border-[#edecf3] bg-white p-5 sm:p-6">
         <h2 className="font-display text-[13px] font-bold text-[#292a3e]">Profile details</h2>
         <p className="mb-5 mt-1 text-[10px] text-[#9294a7]">Email address · {user?.email}</p>
+        {teacherManaged && <AuthMessage tone="info">Teacher profile details are managed in the Teachers section.{user?.permissions.includes("teacher:read") && user.institutionId && <> <Link to={`/institutions/${user.institutionId}/teachers`} className="font-semibold text-brand">Open Teachers</Link></>}</AuthMessage>}
         <form onSubmit={profile.handleSubmit(saveProfile)} className="space-y-4" noValidate>
           {profileError && <AuthMessage>{profileError}</AuthMessage>}
-          <AuthField label="Full name" autoComplete="name" registration={profile.register("name")} error={profile.formState.errors.name?.message} />
-          <AuthField label="Phone number" type="tel" autoComplete="tel" registration={profile.register("phone")} error={profile.formState.errors.phone?.message} />
-          <div className="max-w-[180px]"><AuthSubmitButton pending={profile.formState.isSubmitting}>Save profile</AuthSubmitButton></div>
+          <AuthField label="Full name" autoComplete="name" registration={profile.register("name")} error={profile.formState.errors.name?.message} disabled={teacherManaged} />
+          <AuthField label="Phone number" type="tel" autoComplete="tel" registration={profile.register("phone")} error={profile.formState.errors.phone?.message} disabled={teacherManaged} />
+          {!teacherManaged && <div className="max-w-[180px]"><AuthSubmitButton pending={profile.formState.isSubmitting}>Save profile</AuthSubmitButton></div>}
         </form>
       </section>
       <section className="rounded-[10px] border border-[#edecf3] bg-white p-5 sm:p-6">

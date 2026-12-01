@@ -29,7 +29,7 @@ export function UserFormPage({ mode }: { mode: "create" | "edit" }) {
   const [pendingValues, setPendingValues] = useState<Values | null>(null);
   const form = useForm<Values>({ resolver: zodResolver(createUserSchema), defaultValues: { name: "", email: "", phone: "", roleId: "" } });
   const isSelf = record.data?.id === viewer?.id;
-  const choices = (roles.data?.data ?? []).filter((role) => role.scope === "institution" && role.key !== "principal" && role.key !== "super_admin");
+  const choices = (roles.data?.data ?? []).filter((role) => role.scope === "institution" && role.key !== "principal" && role.key !== "super_admin" && role.key !== "teacher");
   const currentRole = choices.find((role) => role.id === record.data?.role.id);
   const roleBeyondViewer = Boolean(currentRole?.permissions.some((permission) => !viewer?.permissions.includes(permission)));
 
@@ -64,6 +64,7 @@ export function UserFormPage({ mode }: { mode: "create" | "edit" }) {
   if (mode === "edit" && record.isLoading) return <div role="status" className="h-36 animate-pulse rounded-xl bg-white" />;
   if (mode === "edit" && (record.error || !record.data)) return <AuthMessage>{record.error instanceof ApiError && record.error.status === 403 ? "You don’t have permission to view this user." : "This user could not be found."}</AuthMessage>;
   if (mode === "edit" && record.data?.isPrincipal) return <AuthMessage tone="info">Principal details are managed from the institution overview.</AuthMessage>;
+  if (mode === "edit" && record.data?.role.key === "teacher") return <AuthMessage tone="info">Teacher name, phone and role are managed through the Teachers section. User management can’t change a teacher’s profile.{viewer?.permissions.includes("teacher:read") && <><br /><Link to={`/institutions/${institutionId}/teachers`} className="mt-2 inline-block font-semibold text-brand">Open Teachers</Link></>}</AuthMessage>;
 
   const roleSelectDisabled = !canReadRoles || roles.isLoading || choices.length === 0 || (mode === "edit" && (isSelf || roleBeyondViewer));
   const pending = mode === "create" ? create.isPending : update.isPending;

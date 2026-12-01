@@ -23,6 +23,11 @@ const UserDetailPage = lazy(() => import("@/features/users/pages/UserDetailPage"
 const UserFormPage = lazy(() => import("@/features/users/pages/UserFormPage").then((m) => ({ default: m.UserFormPage })));
 const AcademicYearsPage = lazy(() => import("@/features/academic-years").then((m) => ({ default: m.AcademicYearsPage })));
 const CatalogPage = lazy(() => import("@/features/catalog").then((m) => ({ default: m.CatalogPage })));
+const TeacherListPage = lazy(() => import("@/features/teachers").then((m) => ({ default: m.TeacherListPage })));
+const TeacherDetailPage = lazy(() => import("@/features/teachers").then((m) => ({ default: m.TeacherDetailPage })));
+const TeacherFormPage = lazy(() => import("@/features/teachers").then((m) => ({ default: m.TeacherFormPage })));
+const ClassListPage = lazy(() => import("@/features/classes").then((m) => ({ default: m.ClassListPage })));
+const ClassDetailPage = lazy(() => import("@/features/classes").then((m) => ({ default: m.ClassDetailPage })));
 
 function Screen({ children }: { children: React.ReactNode }) { return <Suspense fallback={<RouteLoading />}>{children}</Suspense>; }
 function HomeRedirect() { const { user } = useAuth(); if (!user) return <RouteLoading />; return <Navigate replace to={user.role.scope === "platform" ? "/admin" : `/institutions/${user.institutionId}`} />; }
@@ -38,6 +43,12 @@ const routes: RouteObject[] = [
     { path: "institutions/:institutionId/academic-years", element: <InstitutionScope><RequirePermission permission="academicYear:read"><Screen><AcademicYearsPage /></Screen></RequirePermission></InstitutionScope> },
     { path: "institutions/:institutionId/departments", element: <InstitutionScope><RequirePermission permission="department:read"><Screen><CatalogPage kind="departments" /></Screen></RequirePermission></InstitutionScope> },
     { path: "institutions/:institutionId/subjects", element: <InstitutionScope><RequirePermission permission="subject:read"><Screen><CatalogPage kind="subjects" /></Screen></RequirePermission></InstitutionScope> },
+    { path: "institutions/:institutionId/teachers", element: <InstitutionScope><RequirePermission permission="teacher:read"><Screen><TeacherListPage /></Screen></RequirePermission></InstitutionScope> },
+    { path: "institutions/:institutionId/teachers/new", element: <InstitutionScope><RequirePermission permission="teacher:create"><Screen><TeacherFormPage mode="create" /></Screen></RequirePermission></InstitutionScope> },
+    { path: "institutions/:institutionId/teachers/:teacherId", element: <InstitutionScope><RequirePermission permission="teacher:read"><Screen><TeacherDetailPage /></Screen></RequirePermission></InstitutionScope> },
+    { path: "institutions/:institutionId/teachers/:teacherId/edit", element: <InstitutionScope><RequirePermission permission="teacher:update"><Screen><TeacherFormPage mode="edit" /></Screen></RequirePermission></InstitutionScope> },
+    { path: "institutions/:institutionId/classes", element: <InstitutionScope><RequirePermission permission="class:read"><Screen><ClassListPage /></Screen></RequirePermission></InstitutionScope> },
+    { path: "institutions/:institutionId/classes/:classId", element: <InstitutionScope><RequirePermission permission="class:read"><Screen><ClassDetailPage /></Screen></RequirePermission></InstitutionScope> },
     { path: "admin", element: <PlatformOnly><Outlet /></PlatformOnly>, children: [
       { index: true, element: <RequirePermission permission="institution:read"><Screen><DashboardPage /></Screen></RequirePermission> },
       { path: "institutions", element: <RequirePermission permission="institution:read"><Screen><InstitutionListPage /></Screen></RequirePermission> },

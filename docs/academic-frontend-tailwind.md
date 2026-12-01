@@ -230,21 +230,21 @@ FA-3: teachers
 
 Needs M-4. APIs: POST, GET :i/teachers; GET, PATCH :i/teachers/:teacherId; POST .../leave.
 
-[ ] List, add and edit with name, email, phone, employee number, department, joining date
-[ ] Success says an invite will be sent; email is read-only after creation
-[ ] Mark left warns that sign-in stops; blocked cases list assignments
-[ ] Detail shows assignments once the API exists
-[ ] Department form sets and clears the head
-[ ] Existing user and own-profile screens block teacher-role creation and, for teacher profiles, name, phone and role edits, delete and reactivation, linking to Teachers where permitted
+[x] List, add and edit with name, email, phone, employee number, department, joining date
+[x] Success says an invite will be sent; email is read-only after creation
+[x] Mark left warns that sign-in stops; blocked cases list assignments
+[ ] Detail shows assignments once the API exists (blocked: backend has no teacher assignments list)
+[x] Department form sets and clears the head
+[x] Existing user and own-profile screens block teacher-role creation and, for teacher profiles, name, phone and role edits, delete and reactivation, linking to Teachers where permitted
 FA-4: classes
 
 Needs M-5. APIs: POST, GET :i/classes; GET, PATCH, DELETE :i/classes/:classId; POST :i/classes/copy.
 
-[ ] List always sends academicYearId; filters by term and, where permitted, department
-[ ] Columns: class, section, class teacher, strength against capacity, status
-[ ] Form: name, section, term, level, capacity, department, class teacher, co-teachers, room
-[ ] Year and term are fixed after creation; archive and delete are confirmed
-[ ] Copy dialog picks source and target years and shows skipped classes and omitted teachers
+[x] List always sends academicYearId; filters by term and, where permitted, department
+[x] Columns: class, section, class teacher, strength against capacity, status
+[x] Form: name, section, term, level, capacity, department, class teacher, co-teachers, room
+[x] Year and term are fixed after creation; archive and delete are confirmed
+[x] Copy dialog picks source and target years and shows skipped classes and omitted teachers
 FA-5: subject assignments
 
 Needs M-6. APIs: GET, POST :i/classes/:classId/subjects; POST .../subjects/copy; PATCH, DELETE :i/class-subjects/:id.

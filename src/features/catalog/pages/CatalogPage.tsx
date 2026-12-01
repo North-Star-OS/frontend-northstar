@@ -4,13 +4,13 @@ import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useAuth } from "@/shared/auth/AuthContext";
 import { ApiError } from "@/shared/api/ApiError";
 import { AcademicConfirmDialog, AcademicDataTable, AcademicDialog, AcademicPageHeader, getAcademicErrorMessage } from "@/shared/academic";
-import { useDepartments, useDepartment, useSubjects, useCatalogMutations } from "../hooks/catalog.hooks";
+import { useDepartments, useDepartment, useActiveTeachers, useSubjects, useCatalogMutations } from "../hooks/catalog.hooks";
 import type { Department, Subject, SubjectType, RecordStatus, CatalogFilters } from "../types";
 import { departmentCreateSchema, departmentUpdateSchema, subjectCreateSchema, subjectUpdateSchema } from "../schemas/catalog.schemas";
 
 type Kind = "departments" | "subjects";
 type RecordItem = Department | Subject;
-type FormValue = { name: string; code: string; status: RecordStatus; type: SubjectType; departmentId: string };
+type FormValue = { name: string; code: string; status: RecordStatus; type: SubjectType; departmentId: string; headTeacherId: string };
 const isSubject = (item: RecordItem): item is Subject => "type" in item;
 const typeLabel: Record<SubjectType, string> = { theory: "Theory", practical: "Practical", language: "Language" };
 
@@ -30,6 +30,8 @@ export function CatalogPage({ kind }: { kind: Kind }) {
   const canDepartmentRead = Boolean(user?.permissions.includes("department:read"));
   const filters: CatalogFilters = { page, limit, ...(q ? { q } : {}), ...(status ? { status } : {}), ...(isSubjects && type ? { type } : {}), ...(isSubjects && departmentId && canDepartmentRead ? { departmentId } : {}) };
   const departmentQuery = useDepartments(institutionId, { page: 1, limit: 100, status: "active" }, canDepartmentRead);
+  const canManageHead = !isSubjects && Boolean(user?.permissions.includes("department:update") && user?.permissions.includes("teacher:read"));
+  const headTeachers = useActiveTeachers(institutionId, canManageHead);
   const departments = useDepartments(institutionId, filters, !isSubjects && Boolean(user?.permissions.includes("department:read")));
   const subjects = useSubjects(institutionId, filters, isSubjects && Boolean(user?.permissions.includes("subject:read")));
   const list = isSubjects ? subjects : departments;
@@ -37,7 +39,7 @@ export function CatalogPage({ kind }: { kind: Kind }) {
   const [editing, setEditing] = useState<RecordItem | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<RecordItem | null>(null);
-  const [form, setForm] = useState<FormValue>({ name: "", code: "", status: "active", type: "theory", departmentId: "" });
+  const [form, setForm] = useState<FormValue>({ name: "", code: "", status: "active", type: "theory", departmentId: "", headTeacherId: "" });
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
   const editingDepartmentId = editing && isSubject(editing) ? editing.departmentId ?? undefined : undefined;
@@ -49,10 +51,10 @@ export function CatalogPage({ kind }: { kind: Kind }) {
   const setFilter = useCallback((key: string, value: string) => {
     setParams((previous) => { const next = new URLSearchParams(previous); if (value) next.set(key, value); else next.delete(key); if (key !== "page") next.delete("page"); return next; });
   }, [setParams]);
-  function openCreate() { setEditing(null); setCreating(true); setForm({ name: "", code: "", status: "active", type: "theory", departmentId: "" }); setFormError(""); }
-  function openEdit(item: RecordItem) { setCreating(false); setEditing(item); setForm({ name: item.name, code: item.code, status: item.status, type: isSubject(item) ? item.type : "theory", departmentId: isSubject(item) ? item.departmentId ?? "" : "" }); setFormError(""); }
+  function openCreate() { setEditing(null); setCreating(true); setForm({ name: "", code: "", status: "active", type: "theory", departmentId: "", headTeacherId: "" }); setFormError(""); }
+  function openEdit(item: RecordItem) { setCreating(false); setEditing(item); setForm({ name: item.name, code: item.code, status: item.status, type: isSubject(item) ? item.type : "theory", departmentId: isSubject(item) ? item.departmentId ?? "" : "", headTeacherId: !isSubject(item) ? item.hodTeacherId ?? "" : "" }); setFormError(""); }
   const closeForm = () => { setCreating(false); setEditing(null); setFormError(""); };
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setFormError("");
     const code = form.code.trim().toUpperCase();
     const name = form.name.trim();
@@ -67,10 +69,16 @@ export function CatalogPage({ kind }: { kind: Kind }) {
       const input = { name, code, type: form.type, departmentId: preservedDepartmentId };
       if (editing) mutations.updateSubject.mutate({ recordId: editing.id, input: { ...input, status: form.status } }, { onSuccess, onError });
       else mutations.createSubject.mutate(input, { onSuccess, onError });
-    } else if (editing) mutations.updateDepartment.mutate({ recordId: editing.id, input: { name, code, status: form.status } }, { onSuccess, onError });
+    } else if (editing) {
+      try {
+        await mutations.updateDepartment.mutateAsync({ recordId: editing.id, input: { name, code, status: form.status } });
+        if (canManageHead && !isSubjects && !isSubject(editing) && form.headTeacherId !== (editing.hodTeacherId ?? "")) await mutations.setDepartmentHead.mutateAsync({ recordId: editing.id, teacherId: form.headTeacherId || null });
+        onSuccess();
+      } catch (error) { onError(error); }
+    }
     else mutations.createDepartment.mutate({ name, code }, { onSuccess, onError });
   }
-  const saving = mutations.createDepartment.isPending || mutations.updateDepartment.isPending || mutations.createSubject.isPending || mutations.updateSubject.isPending;
+  const saving = mutations.createDepartment.isPending || mutations.updateDepartment.isPending || mutations.setDepartmentHead.isPending || mutations.createSubject.isPending || mutations.updateSubject.isPending;
   const columns = [
     { key: "name", header: isSubjects ? "Subject" : "Department", render: (item: RecordItem) => <div><p className="font-semibold text-ink">{item.name}</p><p className="mt-0.5 text-xs text-muted">{item.code}</p></div> },
     ...(isSubjects ? [{ key: "type", header: "Type", render: (item: RecordItem) => <span className="text-slate-600">{isSubject(item) ? typeLabel[item.type] : "—"}</span> }] : []),
@@ -102,6 +110,7 @@ export function CatalogPage({ kind }: { kind: Kind }) {
         <Field label="Code" value={form.code} onChange={(value) => setForm({ ...form, code: value.toUpperCase() })} required maxLength={40} />
         {isSubjects && <><label className="block text-sm font-medium text-slate-700">Type<select aria-label="Subject type" value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value as SubjectType })} className="mt-1.5 h-11 w-full rounded-lg border border-line bg-white px-3"><option value="theory">Theory</option><option value="practical">Practical</option><option value="language">Language</option></select></label>{canDepartmentRead && <label className="block text-sm font-medium text-slate-700">Department<select aria-label="Subject department" value={form.departmentId} onChange={(event) => setForm({ ...form, departmentId: event.target.value })} className="mt-1.5 h-11 w-full rounded-lg border border-line bg-white px-3"><option value="">No department</option>{currentDepartment.data?.status === "inactive" && <option value={currentDepartment.data.id}>{currentDepartment.data.name} · Inactive (current)</option>}{departmentQuery.data?.data.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}</select>{currentDepartment.data?.status === "inactive" && <span className="mt-1 block text-xs text-amber-700">The current department is inactive. Select an active department to change it.</span>}</label>}</>}
         {editing && <label className="block text-sm font-medium text-slate-700">Status<select aria-label="Record status" value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value as RecordStatus })} className="mt-1.5 h-11 w-full rounded-lg border border-line bg-white px-3"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>}
+        {editing && !isSubjects && canManageHead && !isSubject(editing) && <label className="block text-sm font-medium text-slate-700">Department head<select aria-label="Department head" value={form.headTeacherId} onChange={(event) => setForm({ ...form, headTeacherId: event.target.value })} className="mt-1.5 h-11 w-full rounded-lg border border-line bg-white px-3"><option value="">No department head</option>{editing.hodTeacherId && !headTeachers.data?.data.some((teacher) => teacher.id === editing.hodTeacherId) && <option value={editing.hodTeacherId}>Current head · {editing.hodTeacherId.slice(-6)}</option>}{headTeachers.data?.data.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name} · {teacher.employeeNo}</option>)}</select>{headTeachers.error && <span role="alert" className="mt-1 block text-xs text-red-700">Active teachers could not be loaded. Retry before changing the department head.</span>}</label>}
         {formError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{formError}</p>}
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end"><button type="button" onClick={closeForm} disabled={saving} className="h-10 rounded-lg border border-line px-4 text-sm font-semibold">Cancel</button><button disabled={saving} className="h-10 rounded-lg bg-brand px-4 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Saving…" : editing ? "Save changes" : `Add ${isSubjects ? "subject" : "department"}`}</button></div>
       </form>

@@ -23,6 +23,10 @@ export function AppShellLayout() {
               ? "Departments"
               : location.pathname.includes("/subjects")
                 ? "Subjects"
+                : location.pathname.includes("/teachers")
+                  ? "Teachers"
+                  : location.pathname.includes("/classes")
+                    ? "Classes"
             : location.pathname.endsWith("/edit")
               ? "Edit institution"
               : "Overview";

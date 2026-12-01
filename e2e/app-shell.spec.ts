@@ -183,3 +183,133 @@ test("subject catalogue keeps filters in the URL and preserves a failed create a
   await page.getByRole("button", { name: "Edit" }).click();
   await expect(page.getByLabel("Record status")).toBeVisible();
 });
+
+test("teacher screens show assignments availability and retain form values after backend errors", async ({ page }, testInfo) => {
+  await signInMockInstitution(page, "institution", ["institution:read", "teacher:read", "teacher:create", "teacher:update", "department:read", "department:update"]);
+  const teacher = { id: "teacher-1", institutionId, userId: "user-teacher-1", name: "Aarav Mehta", email: "aarav@example.test", userStatus: "invited", phone: null, employeeNo: "EMP-041", departmentId: null, joiningDate: "2026-06-01T00:00:00.000Z", status: "active", createdAt: "2026-06-01T00:00:00.000Z", updatedAt: "2026-06-01T00:00:00.000Z" };
+  let headTeacherId: string | null = null;
+  const department = () => ({ id: "dep-1", institutionId, code: "SCI", name: "Science", status: "active", hodTeacherId: headTeacherId, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
+  await page.route(`**/api/v1/institutions/${institutionId}/teachers**`, (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith("/leave")) return route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: { code: "TEACHER_ASSIGNED", message: "Teacher has current academic assignments", details: { blockers: [{ code: "CLASS_ASSIGNMENTS", message: "Class assignments", count: 2 }] } } }) });
+    if (route.request().method() === "POST") return route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ error: { code: "DUPLICATE_EMAIL", message: "Email is already in use", details: {} } }) });
+    const data = url.pathname.endsWith("/teacher-1") ? teacher : [teacher];
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(url.pathname.endsWith("/teacher-1") ? { data } : { data, meta: { page: 1, limit: 20, total: 1 } }) });
+  });
+  await page.route(`**/api/v1/institutions/${institutionId}/departments**`, (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith("/head") && route.request().method() === "PATCH") {
+      headTeacherId = (route.request().postDataJSON() as { teacherId: string | null }).teacherId;
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: department() }) });
+    }
+    if (route.request().method() === "PATCH" || url.pathname.endsWith("/dep-1")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: department() }) });
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [department()], meta: { page: 1, limit: 100, total: 1 } }) });
+  });
+  for (const viewport of [{ width: 360, height: 900, name: "360px" }, { width: 1440, height: 960, name: "1440px" }]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto(`/institutions/${institutionId}/teachers`);
+    await expect(page.getByRole("heading", { name: "Teachers" })).toBeVisible();
+    await expect(page.getByText("Aarav Mehta")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`fa3-teachers-${viewport.name}.png`), fullPage: true });
+  }
+  await page.goto(`/institutions/${institutionId}/teachers/teacher-1`);
+  await expect(page.getByText(/does not provide a teacher assignments list yet/)).toBeVisible();
+  await page.getByRole("button", { name: "Mark left" }).click();
+  await page.getByRole("button", { name: "Mark left" }).last().click();
+  await expect(page.getByRole("alert")).toContainText("Class assignments (2)");
+  await page.goto(`/institutions/${institutionId}/teachers/new`);
+  await page.getByLabel("Full name").fill("New Teacher");
+  await page.getByLabel("Email address").fill("existing@example.test");
+  await page.getByLabel("Employee number").fill("EMP-999");
+  await page.getByLabel("Joining date").fill("2026-12-01");
+  await page.getByRole("button", { name: "Add teacher" }).click();
+  await expect(page.getByRole("alert")).toContainText("already has an account");
+  await expect(page.getByLabel("Full name")).toHaveValue("New Teacher");
+  await expect(page.getByLabel("Employee number")).toHaveValue("EMP-999");
+  await page.goto(`/institutions/${institutionId}/departments`);
+  await page.getByRole("button", { name: "Edit" }).click();
+  await expect(page.getByLabel("Department head")).toBeVisible();
+  await page.getByLabel("Department head").selectOption("teacher-1");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect.poll(() => headTeacherId).toBe("teacher-1");
+  await page.getByRole("button", { name: "Edit" }).click();
+  await page.getByLabel("Department head").selectOption("");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect.poll(() => headTeacherId).toBeNull();
+});
+
+test("class list sends year and term filters and supports create, archive and copy reports", async ({ page }, testInfo) => {
+  await signInMockInstitution(page, "institution", ["institution:read", "academicYear:read", "academicYear:create", "class:read", "class:create", "class:update", "class:delete", "teacher:read", "department:read"]);
+  const yearId = "65a000000000000000000101";
+  const draftYearId = "65a000000000000000000102";
+  const teacherId = "65a000000000000000000201";
+  const departmentId = "65a000000000000000000301";
+  const yearRows = [
+    { id: yearId, institutionId, name: "2026–27", startDate: "2026-04-01", endDate: "2027-03-31", status: "active", version: 1, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" },
+    { id: draftYearId, institutionId, name: "2027–28", startDate: "2027-04-01", endDate: "2028-03-31", status: "draft", version: 0, createdAt: "2026-10-01T00:00:00.000Z", updatedAt: "2026-10-01T00:00:00.000Z" },
+  ];
+  const classes = [{ id: "65a000000000000000000401", institutionId, academicYearId: yearId, name: "Grade 8", section: "A", term: 2, level: "Middle", departmentId, classTeacherId: teacherId, coTeacherIds: [], capacity: 35, activeCount: 31, room: "B-12", status: "active", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }];
+  let lastListQuery = "";
+  let lastCreateBody: Record<string, unknown> | null = null;
+  let copyBody: Record<string, unknown> | null = null;
+  await page.route(`**/api/v1/institutions/${institutionId}/academic-years**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: yearRows, meta: { page: 1, limit: 100, total: yearRows.length } }) }));
+  await page.route(`**/api/v1/institutions/${institutionId}/classes**`, async (route) => {
+    const url = new URL(route.request().url());
+    const method = route.request().method();
+    if (url.pathname.endsWith("/copy") && method === "POST") {
+      copyBody = route.request().postDataJSON() as Record<string, unknown>;
+      return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ data: { created: [], skipped: [{ classId: classes[0]!.id, name: "Grade 8", section: "A", term: 2 }], omittedTeachers: [{ classId: classes[0]!.id, teacherId, assignment: "classTeacher" }] } }) });
+    }
+    if (url.pathname.endsWith("/classes") && method === "POST") {
+      lastCreateBody = route.request().postDataJSON() as Record<string, unknown>;
+      const created = { ...classes[0]!, ...lastCreateBody, id: "65a000000000000000000402", activeCount: 0, status: "active" };
+      classes.push(created as typeof classes[number]);
+      return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ data: created }) });
+    }
+    const target = classes.find((item) => url.pathname.endsWith(`/${item.id}`));
+    if (target && method === "PATCH") {
+      Object.assign(target, route.request().postDataJSON());
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: target }) });
+    }
+    if (target && method === "GET") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: target }) });
+    if (method === "DELETE") return route.fulfill({ status: 204 });
+    lastListQuery = url.search;
+    const matching = classes.filter((item) => item.academicYearId === url.searchParams.get("academicYearId") && item.term === Number(url.searchParams.get("term")));
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: matching, meta: { page: Number(url.searchParams.get("page") ?? 1), limit: Number(url.searchParams.get("limit") ?? 20), total: matching.length } }) });
+  });
+  await page.route(`**/api/v1/institutions/${institutionId}/teachers**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [{ id: teacherId, institutionId, userId: "65a000000000000000000202", name: "Isha Kapoor", email: "isha@example.test", userStatus: "active", phone: null, employeeNo: "EMP-2", departmentId, joiningDate: "2020-04-01T00:00:00.000Z", status: "active", createdAt: "2020-01-01T00:00:00.000Z", updatedAt: "2020-01-01T00:00:00.000Z" }], meta: { page: 1, limit: 100, total: 1 } }) }));
+  await page.route(`**/api/v1/institutions/${institutionId}/departments**`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [{ id: departmentId, institutionId, name: "Science", code: "SCI", status: "active", hodTeacherId: null, createdAt: "2020-01-01T00:00:00.000Z", updatedAt: "2020-01-01T00:00:00.000Z" }], meta: { page: 1, limit: 100, total: 1 } }) }));
+  for (const viewport of [{ width: 360, height: 900, name: "360px" }, { width: 1440, height: 960, name: "1440px" }]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto(`/institutions/${institutionId}/classes?year=${yearId}&term=2`);
+    await expect(page.getByRole("heading", { name: "Classes" })).toBeVisible();
+    await expect(page.getByText("Grade 8 · A")).toBeVisible();
+    await expect.poll(() => lastListQuery).toContain(`academicYearId=${yearId}`);
+    await expect.poll(() => lastListQuery).toContain("term=2");
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`fa4-classes-${viewport.name}.png`), fullPage: true });
+  }
+  await page.getByRole("button", { name: "Add class" }).first().click();
+  await page.getByLabel("Class name").fill("Grade 9");
+  await page.getByLabel("Section").fill("B");
+  await page.getByLabel("Level").fill("Secondary");
+  await page.getByLabel("Capacity").fill("28");
+  await page.getByLabel("Class teacher").selectOption(teacherId);
+  await page.getByLabel("Class department").selectOption(departmentId);
+  await page.getByLabel("Class term").fill("3");
+  await page.getByRole("button", { name: "Add class", exact: true }).last().click();
+  await expect.poll(() => lastCreateBody).toMatchObject({ academicYearId: yearId, term: 3, name: "Grade 9", section: "B", capacity: 28, classTeacherId: teacherId, departmentId });
+  await expect(page.getByRole("status")).toContainText("Class created");
+  await page.getByRole("button", { name: "Archive" }).click();
+  await expect(page.getByRole("dialog", { name: "Archive class?" })).toBeVisible();
+  await page.getByRole("button", { name: "Archive class", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Grade 9 archived");
+  await page.getByRole("button", { name: "Copy classes" }).click();
+  await page.getByLabel("Source year").selectOption(yearId);
+  await page.getByLabel("Target year").selectOption(draftYearId);
+  await page.getByRole("button", { name: "Copy classes", exact: true }).last().click();
+  await expect(page.getByRole("status")).toContainText("skipped 1 duplicates");
+  await expect(page.getByRole("status")).toContainText("Omitted inactive teacher");
+  expect(copyBody).toEqual({ fromYearId: yearId, toYearId: draftYearId });
+});

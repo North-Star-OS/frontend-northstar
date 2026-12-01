@@ -34,6 +34,14 @@ export function getAcademicErrorMessage(error: unknown) {
       return "Choose an active teacher for this assignment.";
     case "TEACHER_ASSIGNED":
       return `Remove this teacher’s assignments before marking them as left.${blockerDetails}`;
+    case "DEPARTMENT_HEAD":
+      return `Reassign the department head before marking this teacher as left.${blockerDetails}`;
+    case "DUPLICATE_CODE":
+      return "That code is already in use. Choose a different code.";
+    case "DUPLICATE_EMAIL":
+      return "That email address already has an account.";
+    case "DUPLICATE_EMPLOYEE_NO":
+      return "That employee number is already in use.";
     case "CLASS_FULL":
       return "This class has no seats available. Review its capacity before trying again.";
     case "RESULT_LOCKED":
