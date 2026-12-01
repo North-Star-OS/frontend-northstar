@@ -1,0 +1,8 @@
+import { Link } from "react-router";
+import { ArrowRight } from "lucide-react";
+
+export function InstitutionHealthCard({ active, suspended, total }: { active: number; suspended: number; total: number }) {
+  const activeWidth = total ? Math.round((active / total) * 100) : 0;
+  const suspendedWidth = total ? Math.round((suspended / total) * 100) : 0;
+  return <section className="rounded-[10px] border border-[#edecf3] bg-white p-[17px] shadow-[0_2px_6px_#28264a04]"><div><h2 className="font-display text-[12px] font-bold">Institution status</h2><p className="mt-1 text-[9px] text-[#9a9baa]">Current status across your platform</p></div><div className="mt-6 flex items-end justify-between"><div><p className="text-[9px] text-[#9293a3]">Active institutions</p><strong className="mt-1 block font-display text-[24px] font-bold">{active.toLocaleString()}</strong></div><span className="text-[10px] text-[#9293a3]">{total.toLocaleString()} total</span></div><div className="mt-3 flex h-2 overflow-hidden rounded-full bg-[#f0f0f4]"><i className="bg-[#6f68e9]" style={{ width: `${activeWidth}%` }} /><i className="bg-[#f2b365]" style={{ width: `${suspendedWidth}%` }} /></div><div className="mt-3 flex items-center gap-4 text-[8px] text-[#9293a3]"><span className="flex items-center gap-1"><i className="size-[7px] rounded-full bg-[#6f68e9]" />Active {active}</span><span className="flex items-center gap-1"><i className="size-[7px] rounded-full bg-[#f2b365]" />Suspended {suspended}</span></div><Link to="/admin/institutions?status=suspended" className="mt-5 flex items-center justify-center gap-1.5 border-t border-[#f1f1f5] pt-3 text-[9px] font-semibold text-[#625ad9] no-underline">Review suspended institutions <ArrowRight size={12} /></Link></section>;
+}

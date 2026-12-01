@@ -1,0 +1,58 @@
+import { createBrowserRouter, Navigate, Outlet, type RouteObject } from "react-router";
+import { lazy, Suspense } from "react";
+import { AppShellLayout } from "@/app/layouts";
+import { RequireAuth, PublicOnly, PlatformOnly, InstitutionScope, RequirePermission, RouteLoading } from "./guards";
+import { useAuth } from "@/shared/auth/AuthContext";
+import { NotFoundPage } from "./NotFoundPage";
+
+const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage").then((m) => ({ default: m.LoginPage })));
+const ForgotPasswordPage = lazy(() => import("@/features/auth/pages/ForgotPasswordPage").then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import("@/features/auth/pages/ResetPasswordPage").then((m) => ({ default: m.ResetPasswordPage })));
+const AcceptInvitePage = lazy(() => import("@/features/auth/pages/AcceptInvitePage").then((m) => ({ default: m.AcceptInvitePage })));
+const AccountPage = lazy(() => import("@/features/auth/pages/AccountPage").then((m) => ({ default: m.AccountPage })));
+const DashboardPage = lazy(() => import("@/features/dashboard/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
+const InstitutionListPage = lazy(() => import("@/features/institutions/pages/InstitutionListPage").then((m) => ({ default: m.InstitutionListPage })));
+const CreateInstitutionPage = lazy(() => import("@/features/institutions/pages/CreateInstitutionPage").then((m) => ({ default: m.CreateInstitutionPage })));
+const EditInstitutionPage = lazy(() => import("@/features/institutions/pages/EditInstitutionPage").then((m) => ({ default: m.EditInstitutionPage })));
+const InstitutionOverviewPage = lazy(() => import("@/features/institutions/pages/InstitutionOverviewPage").then((m) => ({ default: m.InstitutionOverviewPage })));
+const RoleListPage = lazy(() => import("@/features/roles/pages/RoleListPage").then((m) => ({ default: m.RoleListPage })));
+const RoleDetailPage = lazy(() => import("@/features/roles/pages/RoleDetailPage").then((m) => ({ default: m.RoleDetailPage })));
+const RoleFormPage = lazy(() => import("@/features/roles/pages/RoleFormPage").then((m) => ({ default: m.RoleFormPage })));
+const UserListPage = lazy(() => import("@/features/users/pages/UserListPage").then((m) => ({ default: m.UserListPage })));
+const UserDetailPage = lazy(() => import("@/features/users/pages/UserDetailPage").then((m) => ({ default: m.UserDetailPage })));
+const UserFormPage = lazy(() => import("@/features/users/pages/UserFormPage").then((m) => ({ default: m.UserFormPage })));
+
+function Screen({ children }: { children: React.ReactNode }) { return <Suspense fallback={<RouteLoading />}>{children}</Suspense>; }
+function HomeRedirect() { const { user } = useAuth(); if (!user) return <RouteLoading />; return <Navigate replace to={user.role.scope === "platform" ? "/admin" : `/institutions/${user.institutionId}`} />; }
+
+const routes: RouteObject[] = [
+  { path: "/login", element: <PublicOnly><Screen><LoginPage /></Screen></PublicOnly> },
+  { path: "/forgot-password", element: <Screen><ForgotPasswordPage /></Screen> },
+  { path: "/reset-password", element: <Screen><ResetPasswordPage /></Screen> },
+  { path: "/accept-invite", element: <Screen><AcceptInvitePage /></Screen> },
+  { path: "/", element: <RequireAuth><AppShellLayout /></RequireAuth>, children: [
+    { index: true, element: <HomeRedirect /> },
+    { path: "account", element: <Screen><AccountPage /></Screen> },
+    { path: "admin", element: <PlatformOnly><Outlet /></PlatformOnly>, children: [
+      { index: true, element: <RequirePermission permission="institution:read"><Screen><DashboardPage /></Screen></RequirePermission> },
+      { path: "institutions", element: <RequirePermission permission="institution:read"><Screen><InstitutionListPage /></Screen></RequirePermission> },
+      { path: "institutions/new", element: <RequirePermission permission="institution:create"><Screen><CreateInstitutionPage /></Screen></RequirePermission> },
+    ] },
+    { path: "institutions/:institutionId", element: <InstitutionScope><Outlet /></InstitutionScope>, children: [
+      { index: true, element: <RequirePermission permission="institution:read"><Screen><InstitutionOverviewPage /></Screen></RequirePermission> },
+      { path: "edit", element: <PlatformOnly><RequirePermission permission="institution:update"><Screen><EditInstitutionPage /></Screen></RequirePermission></PlatformOnly> },
+      { path: "roles", element: <RequirePermission permission="role:read"><Screen><RoleListPage /></Screen></RequirePermission> },
+      { path: "roles/new", element: <RequirePermission permission="role:create"><Screen><RoleFormPage mode="create" /></Screen></RequirePermission> },
+      { path: "roles/:roleId", element: <RequirePermission permission="role:read"><Screen><RoleDetailPage /></Screen></RequirePermission> },
+      { path: "roles/:roleId/edit", element: <RequirePermission permission="role:update"><Screen><RoleFormPage mode="edit" /></Screen></RequirePermission> },
+      { path: "users", element: <RequirePermission permission="user:read"><Screen><UserListPage /></Screen></RequirePermission> },
+      { path: "users/new", element: <RequirePermission permission="user:create"><Screen><UserFormPage mode="create" /></Screen></RequirePermission> },
+      { path: "users/:userId", element: <RequirePermission permission="user:read"><Screen><UserDetailPage /></Screen></RequirePermission> },
+      { path: "users/:userId/edit", element: <RequirePermission permission="user:update"><Screen><UserFormPage mode="edit" /></Screen></RequirePermission> },
+      { path: "*", element: <NotFoundPage /> },
+    ] },
+    { path: "*", element: <NotFoundPage /> },
+  ] },
+];
+
+export const router = createBrowserRouter(routes);
