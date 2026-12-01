@@ -268,35 +268,35 @@ FA-7: enrollment and history
 
 Needs M-8. APIs: POST, GET :i/classes/:classId/enrollments; PUT :i/classes/:classId/roll-numbers; POST :i/enrollments/:id/transfer and /withdraw; PATCH :i/enrollments/:id/electives; GET :i/students/unenrolled?academicYearId=&term=; GET :i/students/:studentId/enrollments; GET :i/students/:studentId/academic-years/:yearId (or current).
 
-[ ] Class Students tab: roll number, name, status
-[ ] Enroll dialog (needs enrollment:create and academic:viewAll) searches unenrolled students and keeps up to 200 selections across pages
-[ ] A rejected bulk request shows each student's reason and keeps the selection
-[ ] The student Mark left warning now says that active enrollments are withdrawn
-[ ] Roll numbers are edited together, checked for duplicates and saved once
-[ ] Transfer offers other classes of the same year and term, and notes electives are not carried
-[ ] Withdraw asks date and reason and warns about later enrollments
-[ ] Elective choices come only from that class
-[ ] Student page (needs enrollment:read and student:read) shows all enrollments; selecting a year shows class, class teacher, subjects, teachers, status and result, including closed years
+[x] Class Students tab: roll number, name, status
+[x] Enroll dialog (needs enrollment:create and academic:viewAll) searches unenrolled students and keeps up to 200 selections across pages
+[x] A rejected bulk request shows each student's reason and keeps the selection
+[x] The student Mark left warning now says that active enrollments are withdrawn
+[x] Roll numbers are edited together, checked for duplicates and saved once
+[x] Transfer offers other classes of the same year and term, and notes electives are not carried
+[x] Withdraw asks date and reason and warns about later enrollments
+[x] Elective choices come only from that class
+[x] Student page (needs enrollment:read and student:read) shows all enrollments; selecting a year shows class, class teacher, subjects, teachers, status and result, including closed years
 FA-8: setup checklist
 
 Needs M-9. API: GET :i/setup-status?academicYearId= with optional term.
 
-[ ] Steps in order: year, departments, subjects, teachers, classes, assignments, students, enrollments
-[ ] Counts, gap totals and links to the record to fix
-[ ] A capped gap list says how many more exist
-[ ] Action buttons appear only with permission
+[x] Steps in order: year, departments, subjects, teachers, classes, assignments, students, enrollments
+[x] Counts, gap totals and links to the record to fix
+[x] A capped gap list says how many more exist
+[x] Action buttons appear only with permission
 FA-9: promotion
 
 Needs M-10. APIs: PUT :i/classes/:classId/results; POST :i/promotions/preview, /commit.
 
-[ ] Stepper: source class and targets, results, preview, confirm
-[ ] Save results without a target, so a final year can close
-[ ] Targets are limited to a later open year or a later term of the same year
-[ ] Bulk "promoted" with individual retained or graduated; promoted and retained need their target
-[ ] More than 200 students go in sequential batches with progress
-[ ] A failed batch shows what succeeded and can be retried
-[ ] Warn before leaving with unsaved choices
-[ ] Nothing activates the new year automatically; link to the years screen
+[x] Stepper: source class and targets, results, preview, confirm
+[x] Save results without a target, so a final year can close
+[x] Targets are limited to a later open year or a later term of the same year
+[x] Bulk "promoted" with individual retained or graduated; promoted and retained need their target
+[x] More than 200 students go in sequential batches with progress
+[x] A failed batch shows what succeeded and can be retried
+[x] Warn before leaving with unsaved choices
+[x] Nothing activates the new year automatically; link to the years screen
 Definition of done
 
 A story is done only when all of these hold.

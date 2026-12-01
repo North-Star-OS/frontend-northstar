@@ -1,4 +1,4 @@
-import { BookOpen, Building2, CalendarRange, LayoutDashboard, Settings, ShieldCheck, Users, UserRound, School, GraduationCap, type LucideIcon } from "lucide-react";
+import { BookOpen, Building2, CalendarRange, LayoutDashboard, Settings, ShieldCheck, Users, UserRound, School, GraduationCap, ClipboardCheck, TrendingUp, type LucideIcon } from "lucide-react";
 import type { SessionUser } from "@/shared/auth/session";
 
 export type NavigationItem = { label: string; to: string; permission?: string; icon: LucideIcon };
@@ -14,6 +14,8 @@ export function getNavigationItems(user: SessionUser): NavigationItem[] {
   const id = user.institutionId ?? "";
   return [
     { label: "Overview", to: `/institutions/${id}`, permission: "institution:read", icon: LayoutDashboard },
+    ...(user.permissions.includes("academic:viewAll") ? [{ label: "Academic setup", to: `/institutions/${id}/setup`, permission: "academic:viewAll", icon: ClipboardCheck }] : []),
+    ...(user.permissions.includes("enrollment:promote") ? [{ label: "Promotion", to: `/institutions/${id}/promotion`, permission: "enrollment:promote", icon: TrendingUp }] : []),
     ...(user.permissions.includes("academicYear:read") ? [{ label: "Academic years", to: `/institutions/${id}/academic-years`, permission: "academicYear:read", icon: CalendarRange }] : []),
     ...(user.permissions.includes("department:read") ? [{ label: "Departments", to: `/institutions/${id}/departments`, permission: "department:read", icon: Building2 }] : []),
     ...(user.permissions.includes("subject:read") ? [{ label: "Subjects", to: `/institutions/${id}/subjects`, permission: "subject:read", icon: BookOpen }] : []),
