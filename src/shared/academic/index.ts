@@ -7,6 +7,8 @@ export { AcademicDialog } from "./AcademicDialog";
 export { AcademicConfirmDialog } from "./AcademicConfirmDialog";
 export { AcademicDataTable } from "./AcademicDataTable";
 export { AcademicPageHeader } from "./AcademicPageHeader";
+export { AsyncCombobox } from "./AsyncCombobox";
+export type { ComboOption } from "./AsyncCombobox";
 export { useSelectedYear } from "./useSelectedYear";
 export { useSelectedTerm } from "./useSelectedTerm";
 export type { AcademicYear, AcademicYearStatus } from "./types";

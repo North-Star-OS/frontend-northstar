@@ -249,10 +249,10 @@ FA-5: subject assignments
 
 Needs M-6. APIs: GET, POST :i/classes/:classId/subjects; POST .../subjects/copy; PATCH, DELETE :i/class-subjects/:id.
 
-[ ] Class detail Subjects tab: subject, teachers, periods per week, elective badge
-[ ] Add, edit and remove with class:update; teachers may be empty and are clearly marked missing
-[ ] Subject cannot be changed on edit
-[ ] Copy from another class reports skipped subjects and omitted teachers
+[x] Class detail Subjects tab: subject, teachers, periods per week, elective badge
+[x] Add, edit and remove with class:update; teachers may be empty and are clearly marked missing
+[x] Subject cannot be changed on edit
+[x] Copy from another class reports skipped subjects and omitted teachers
 FA-6: students and import
 
 Needs M-7. APIs: POST, GET :i/students; GET, PATCH :i/students/:studentId; POST .../leave; POST :i/students/import; GET :i/students/import/:jobId.
