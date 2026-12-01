@@ -31,7 +31,7 @@ async function signInMockInstitution(page: Page, scope: "institution" | "platfor
   await page.route(`**/api/v1/institutions/${institutionId}**`, (route) => {
     const url = new URL(route.request().url());
     const data = url.pathname.endsWith("/academic-years")
-      ? [{ id: "year-active", institutionId, name: "2026–27", startDate: "2026-04-01", endDate: "2027-03-31", status: "active", version: 1 }, { id: "year-closed", institutionId, name: "2025–26", startDate: "2025-04-01", endDate: "2026-03-31", status: "closed", version: 2 }]
+      ? [{ id: "year-active", institutionId, name: "2026–27", startDate: "2026-04-01", endDate: "2027-03-31", status: "active", version: 1, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" }, { id: "year-draft", institutionId, name: "2027–28", startDate: "2027-04-01", endDate: "2028-03-31", status: "draft", version: 0, createdAt: "2026-10-01T00:00:00.000Z", updatedAt: "2026-10-01T00:00:00.000Z" }, { id: "year-closed", institutionId, name: "2025–26", startDate: "2025-04-01", endDate: "2026-03-31", status: "closed", version: 2, createdAt: "2025-01-01T00:00:00.000Z", updatedAt: "2026-03-31T00:00:00.000Z" }]
       : { id: institutionId, name: "Northstar Academy", code: "NORTHSTAR", type: "college", email: null, phone: null, status: "active", principal: { name: "Priya Sharma", email: "priya@example.test", status: "active" } };
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(url.pathname.endsWith("/academic-years") ? { data, meta: { page: 1, limit: 100, total: data.length } } : { data }) });
   });
@@ -117,4 +117,28 @@ test("users without academic-year permission see no academic selector and make n
   await expect(page.getByRole("heading", { name: "Northstar Academy" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Academic context" })).toHaveCount(0);
   expect(academicYearRequests).toBe(0);
+});
+
+test("academic years list is responsive and lifecycle actions show the required warnings", async ({ page }, testInfo) => {
+  await signInMockInstitution(page, "institution", ["institution:read", "academicYear:read", "academicYear:create", "academicYear:update", "academicYear:delete", "academicYear:activate"]);
+  for (const viewport of [
+    { width: 360, height: 900, name: "360px" },
+    { width: 1440, height: 960, name: "1440px" },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto(`/institutions/${institutionId}/academic-years`);
+    await expect(page.getByRole("heading", { name: "Academic years" })).toBeVisible();
+    await expect(page.getByRole("row", { name: /2026–27/ })).toBeVisible();
+    await expect(page.getByRole("row", { name: /2027–28/ })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(`fa1-academic-years-${viewport.name}.png`), fullPage: true });
+  }
+  await page.getByRole("button", { name: "Activate" }).click();
+  await expect(page.getByRole("dialog")).toContainText("permanently closes the current active year");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("textbox", { name: /Type 2026–27 to confirm/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close year" })).toBeDisabled();
+  await page.getByRole("textbox", { name: /Type 2026–27 to confirm/ }).fill("2026–27");
+  await expect(page.getByRole("button", { name: "Close year" })).toBeEnabled();
 });

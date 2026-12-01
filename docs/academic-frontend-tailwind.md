@@ -213,11 +213,11 @@ FA-1: academic years
 
 Needs M-1. APIs: POST, GET :i/academic-years; GET, PATCH, DELETE :i/academic-years/:yearId; POST .../activate, .../close.
 
-[ ] Table with name, dates, status; create and edit form with end after start
-[ ] Activate is offered only for draft years and warns that the current year closes permanently
-[ ] Close is offered only for the active year and requires typing its name
-[ ] Activate and close need academicYear:activate; blocked responses list the reasons
-[ ] Delete is offered only for draft years; explain the refusal if it is not empty
+[x] Table with name, dates, status; create and edit form with end after start
+[x] Activate is offered only for draft years and warns that the current year closes permanently
+[x] Close is offered only for the active year and requires typing its name
+[x] Activate and close need academicYear:activate; blocked responses list the reasons
+[x] Delete is offered only for draft years; explain the refusal if it is not empty
 FA-2: departments and subjects
 
 Needs M-2 and M-3. APIs: :i/departments and :i/subjects, each with create, list, read, update, delete.

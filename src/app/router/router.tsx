@@ -21,6 +21,7 @@ const RoleFormPage = lazy(() => import("@/features/roles/pages/RoleFormPage").th
 const UserListPage = lazy(() => import("@/features/users/pages/UserListPage").then((m) => ({ default: m.UserListPage })));
 const UserDetailPage = lazy(() => import("@/features/users/pages/UserDetailPage").then((m) => ({ default: m.UserDetailPage })));
 const UserFormPage = lazy(() => import("@/features/users/pages/UserFormPage").then((m) => ({ default: m.UserFormPage })));
+const AcademicYearsPage = lazy(() => import("@/features/academic-years").then((m) => ({ default: m.AcademicYearsPage })));
 
 function Screen({ children }: { children: React.ReactNode }) { return <Suspense fallback={<RouteLoading />}>{children}</Suspense>; }
 function HomeRedirect() { const { user } = useAuth(); if (!user) return <RouteLoading />; return <Navigate replace to={user.role.scope === "platform" ? "/admin" : `/institutions/${user.institutionId}`} />; }
@@ -33,6 +34,7 @@ const routes: RouteObject[] = [
   { path: "/", element: <RequireAuth><AppShellLayout /></RequireAuth>, children: [
     { index: true, element: <HomeRedirect /> },
     { path: "account", element: <Screen><AccountPage /></Screen> },
+    { path: "institutions/:institutionId/academic-years", element: <InstitutionScope><RequirePermission permission="academicYear:read"><Screen><AcademicYearsPage /></Screen></RequirePermission></InstitutionScope> },
     { path: "admin", element: <PlatformOnly><Outlet /></PlatformOnly>, children: [
       { index: true, element: <RequirePermission permission="institution:read"><Screen><DashboardPage /></Screen></RequirePermission> },
       { path: "institutions", element: <RequirePermission permission="institution:read"><Screen><InstitutionListPage /></Screen></RequirePermission> },

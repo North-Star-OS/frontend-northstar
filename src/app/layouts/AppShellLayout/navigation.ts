@@ -1,4 +1,4 @@
-import { Building2, LayoutDashboard, Settings, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { Building2, CalendarRange, LayoutDashboard, Settings, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import type { SessionUser } from "@/shared/auth/session";
 
 export type NavigationItem = { label: string; to: string; permission?: string; icon: LucideIcon };
@@ -14,6 +14,7 @@ export function getNavigationItems(user: SessionUser): NavigationItem[] {
   const id = user.institutionId ?? "";
   return [
     { label: "Overview", to: `/institutions/${id}`, permission: "institution:read", icon: LayoutDashboard },
+    ...(user.permissions.includes("academicYear:read") ? [{ label: "Academic years", to: `/institutions/${id}/academic-years`, permission: "academicYear:read", icon: CalendarRange }] : []),
     ...(user.permissions.includes("user:read") ? [{ label: "Users", to: `/institutions/${id}/users`, permission: "user:read", icon: Users }] : []),
     ...(user.permissions.includes("role:read") ? [{ label: "Roles", to: `/institutions/${id}/roles`, permission: "role:read", icon: ShieldCheck }] : []),
     { label: "Account settings", to: "/account", icon: Settings },
