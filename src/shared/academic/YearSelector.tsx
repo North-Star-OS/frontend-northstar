@@ -37,6 +37,7 @@ export function YearSelector({
     return (
       <div className="flex min-h-9 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-600">
         <span>No academic year yet.</span>
+        {/* {console.log("institutionId" , institutionId)} */}
         <Link to={`/institutions/${institutionId}/academic-years`} className="font-semibold text-brand underline-offset-2 hover:underline">Create academic year</Link>
       </div>
     );

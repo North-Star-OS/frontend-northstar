@@ -130,5 +130,5 @@ function DebouncedSearch({ label, value, placeholder, onChange }: { label: strin
     const timeout = window.setTimeout(() => { if (text !== value) onChange(text); }, 300);
     return () => window.clearTimeout(timeout);
   }, [text, value, onChange]);
-  return <label className="flex h-10 min-w-52 flex-1 items-center gap-2 rounded-lg border border-line px-3"><Search size={15} className="text-slate-400"/><span className="sr-only">{label}</span><input aria-label={label} value={text} onChange={(event) => setText(event.target.value)} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>;
+  return <label className="flex h-10 min-w-52 flex-1 items-center gap-2 rounded-lg border border-line px-3"><Search size={15} className="text-slate-400" /><span className="sr-only">{label}</span><input aria-label={label} value={text} onChange={(event) => setText(event.target.value)} placeholder={placeholder} className="min-w-0 flex-1 bg-transparent text-sm outline-none" /></label>;
 }

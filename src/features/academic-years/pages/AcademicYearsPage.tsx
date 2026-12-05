@@ -23,6 +23,7 @@ function formatDate(value: string) {
 }
 
 export function AcademicYearsPage() {
+  
   const { institutionId = "" } = useParams();
   const [params, setParams] = useSearchParams();
   const { user } = useAuth();
