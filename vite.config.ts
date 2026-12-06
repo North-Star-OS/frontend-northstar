@@ -26,13 +26,6 @@ export default defineConfig(({ mode }) => {
         },
         output: {
           manualChunks(id) {
-            if (id.includes("/node_modules/@mui/x-data-grid/"))
-              return "mui-data-grid";
-            if (id.includes("/node_modules/@mui/icons-material/"))
-              return "mui-icons";
-            if (id.includes("/node_modules/@mui/material/"))
-              return "mui-material";
-            if (id.includes("/node_modules/@emotion/")) return "emotion";
             if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id))
               return "react-vendor";
             return undefined;

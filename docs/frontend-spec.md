@@ -2,7 +2,7 @@ Frontend Build Spec: School & College ERP
 Dec 1, 2026 · @priyanshu
 
 Design direction update — 01 Dec 2026
-The user replaced the original MUI-only styling direction after reviewing the first UI. Use Tailwind CSS 4 utilities for the app shell and page layouts, with DM Sans and Manrope and the supplied lavender dashboard reference. Existing MUI components can remain for shared controls and the data grid where they are still in use; do not add another component kit. This update supersedes the original “No Tailwind” and Inter-only styling rules below.
+The current styling direction is Tailwind CSS 4 utilities throughout the app, with DM Sans and Manrope and the supplied lavender dashboard reference. Do not add Material UI, Emotion, or another component kit. This update supersedes earlier mixed-library and Inter-only styling rules below.
 
 Command to start your agent
 Download this doc as Markdown, save it as docs/frontend-spec.md in your project, then paste this.
@@ -29,25 +29,24 @@ Vite, React 19.2.7 or newer, TypeScript in strict mode, Node 22.22 or newer
 Routing
 React Router 8: package react-router, with RouterProvider from react-router/dom
 UI
-Material UI 9: @mui/material, @emotion/react, @emotion/styled; Tailwind CSS 4 for app shell and page layouts
+Tailwind CSS 4 utilities throughout the app; use existing Headless UI primitives for accessible overlays and dialogs
 Styling
-Tailwind utilities for page layout and surfaces; use the MUI theme for existing MUI controls
+Tailwind utilities for layout, surfaces, controls and states
 Server data
 TanStack Query 5
 Tables
-MUI X Data Grid, free MIT package @mui/x-data-grid
+Shared tables use semantic HTML and Tailwind CSS, with server pagination where needed
 Forms and validation
 React Hook Form with zod 4 and @hookform/resolvers
 Icons and font
-Lucide React for Tailwind screens, @mui/icons-material for existing MUI controls; DM Sans and Manrope
+Lucide React; DM Sans and Manrope
 Tests
 Vitest, React Testing Library, MSW, Playwright
 Quality
 ESLint, Prettier
 • Do not install react-router-dom; React Router 8 removed it.
 • No other UI kit, no Redux, no Axios.
-• No paid MUI X Pro or Premium packages or features.
-• Use Material UI 9 APIs. Deprecated props and system props were removed, so follow current docs, not older examples.
+• Do not add Material UI or Emotion dependencies.
 Code rules
 • No any, no @ts-ignore, and no disabled lint rules without a written reason.
 • One component per file. Split a file that passes about 150 lines or does two jobs.
@@ -63,7 +62,7 @@ frontend/
     main.tsx
     app/
       App.tsx
-      providers/          AppProviders.tsx  queryClient.ts  SnackbarProvider.tsx
+      providers/          AppProviders.tsx  queryClient.ts
       router/             router.tsx  paths.ts  guards/
       layouts/            AuthLayout/  AppShellLayout/  InstitutionLayout/
     features/
@@ -83,9 +82,8 @@ frontend/
     shared/
       api/                client.ts  ApiError.ts  types.ts
       auth/               session.ts  usePermissions.ts  Can.tsx
-      components/         PageHeader/  DataTable/  EmptyState/ ...
+      components/         PageHeader/  EmptyState/  ErrorState/ ...
       hooks/  lib/  config/
-    theme/                index.ts  palette.ts  typography.ts  components.ts
     test/                 setup.ts  server.ts  handlers/
   e2e/
   .env.example  eslint.config.js
@@ -101,8 +99,8 @@ Component
 Job
 PageHeader
 Title, breadcrumbs, main action
-DataTable
-Columns, server pagination, loading, empty and error states
+AcademicDataTable
+Semantic records table with server pagination, loading, empty and error states
 FilterBar
 Search and filters synced to the URL
 StatusBadge
@@ -120,17 +118,17 @@ The app is a daily work tool: calm, dense and consistent, not a marketing page.
 Item
 Rule
 Theme
-One createTheme with CSS variables enabled and CssBaseline; component defaults and overrides live in theme/
+Tailwind theme tokens and global base styles live in src/index.css
 Colour
 One deep blue primary, neutral greys; green, amber and red only for status
 Type
-Inter; body 14px, page title 22px; weights 400, 500 and 600; buttons without uppercase
+DM Sans and Manrope; body 14px, page title 22px; weights 400, 500 and 600; buttons without uppercase
 Spacing and shape
-Theme spacing (8px base); 6px radius; flat buttons and outlined surfaces instead of shadows
+Tailwind spacing utilities; 6px radius; flat buttons and outlined surfaces instead of shadows
 Layout
 Left Drawer, top AppBar, content area; the drawer becomes temporary on mobile
 Lists
-Data Grid with server pagination (at most 100 rows) and row actions in a menu; no card grids for records
+Semantic tables with server pagination (at most 100 rows); no card grids for records
 Forms
 Single column up to 640px, outlined fields, errors under fields, one primary button
 Short and long tasks
@@ -193,13 +191,13 @@ F-1 Project setup
 [x] Vite React TypeScript project with the folder structure, path alias and ESLint import rules
 [x] Scripts: dev, build, typecheck, lint, test, e2e
 [x] Environment values are validated at startup and listed in .env.example; no secrets in the frontend
-[x] Material UI theme, query client, router and API proxy are configured
+[x] Tailwind CSS, query client, router and API proxy are configured
 [x] A root error boundary and a 404 page work
 F-2 App shell and shared components
 As a user, I want a consistent layout so that every screen works the same way.
 [x] Auth, app shell and institution layouts work at 360px and 1440px widths
 [x] Navigation is built from one config with a permission per item
-[x] All shared components exist, with tests for DataTable, FilterBar and Can
+[x] Shared Tailwind components exist, with tests for FilterBar and Can
 [ ] Design approval received
 F-3 Sign in and sessions
 As a user, I want to sign in and stay signed in so that I can work without interruption.

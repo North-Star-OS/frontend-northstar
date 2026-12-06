@@ -1,5 +1,3 @@
-import { Box, Stack, Typography } from "@mui/material";
-
 export function InstitutionMixRow({
   label,
   active,
@@ -14,39 +12,29 @@ export function InstitutionMixRow({
   const suspendedWidth = total === 0 ? 0 : (suspended / total) * 100;
 
   return (
-    <Stack spacing={1}>
-      <Stack
-        direction="row"
-        sx={{ justifyContent: "space-between", alignItems: "center" }}
-      >
-        <Typography sx={{ fontSize: 12, fontWeight: 600 }}>{label}</Typography>
-        <Typography color="text.secondary" sx={{ fontSize: 11 }}>
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-semibold text-ink">{label}</p>
+        <p className="text-[11px] text-muted">
           {total} institutions
-        </Typography>
-      </Stack>
-      <Box
+        </p>
+      </div>
+      <div
         aria-label={`${label}: ${active} active, ${suspended} suspended`}
         role="img"
-        sx={{
-          display: "flex",
-          width: "100%",
-          height: 9,
-          overflow: "hidden",
-          borderRadius: 99,
-          bgcolor: "action.hover",
-        }}
+        className="flex h-[9px] w-full overflow-hidden rounded-full bg-slate-100"
       >
-        <Box sx={{ width: `${activeWidth}%`, bgcolor: "success.main" }} />
-        <Box sx={{ width: `${suspendedWidth}%`, bgcolor: "warning.main" }} />
-      </Box>
-      <Stack direction="row" spacing={1.5}>
-        <Typography color="success.main" sx={{ fontSize: 10 }}>
+        <div className="bg-emerald-600" style={{ width: `${activeWidth}%` }} />
+        <div className="bg-amber-500" style={{ width: `${suspendedWidth}%` }} />
+      </div>
+      <div className="flex gap-3">
+        <p className="text-[10px] text-emerald-700">
           {active} active
-        </Typography>
-        <Typography color="warning.main" sx={{ fontSize: 10 }}>
+        </p>
+        <p className="text-[10px] text-amber-700">
           {suspended} suspended
-        </Typography>
-      </Stack>
-    </Stack>
+        </p>
+      </div>
+    </div>
   );
 }

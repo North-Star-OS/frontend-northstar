@@ -1,34 +1,29 @@
-import { Paper, Stack, Typography } from "@mui/material";
 import { AuthLayout } from "@/app/layouts/AuthLayout";
 
 export function AuthLayoutPreviewPage() {
   return (
     <AuthLayout>
-      <Stack spacing={2.5}>
-        <Stack spacing={0.75}>
-          <Typography
-            color="primary.main"
-            variant="overline"
-            sx={{ fontWeight: 700 }}
-          >
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand">
             Your workspace
-          </Typography>
-          <Typography component="h1" variant="h1">
+          </p>
+          <h1 className="font-display text-[22px] font-semibold leading-[1.35] tracking-tight text-ink">
             Sign in to Northstar
-          </Typography>
-          <Typography color="text.secondary">
+          </h1>
+          <p className="text-sm leading-6 text-muted">
             Your account gives you access to the tools for your institution.
-          </Typography>
-        </Stack>
-        <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 2 }}>
-          <Typography variant="h3">
+          </p>
+        </div>
+        <section className="space-y-2 rounded-xl border border-line bg-white p-5">
+          <h2 className="text-base font-semibold text-ink">
             A focused space for your school day
-          </Typography>
-          <Typography color="text.secondary" variant="body2" sx={{ mt: 0.75 }}>
+          </h2>
+          <p className="text-[13px] leading-5 text-muted">
             The sign-in form will be connected in the authentication story.
-          </Typography>
-        </Paper>
-      </Stack>
+          </p>
+        </section>
+      </div>
     </AuthLayout>
   );
 }

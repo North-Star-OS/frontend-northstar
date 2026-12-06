@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
-import { Box, Button, Stack, Typography } from "@mui/material";
-import InboxOutlined from "@mui/icons-material/InboxOutlined";
+import { Inbox } from "lucide-react";
 
 export function EmptyState({
   title,
   description,
   actionLabel,
   onAction,
-  icon = <InboxOutlined />,
+  icon = <Inbox size={28} aria-hidden="true" />,
 }: {
   title: string;
   description: string;
@@ -16,40 +15,20 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <Stack
-      spacing={1.25}
-      sx={{
-        minHeight: 230,
-        px: 3,
-        textAlign: "center",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Box
-        sx={{
-          color: "text.secondary",
-          display: "grid",
-          placeItems: "center",
-          "& svg": { fontSize: 28 },
-        }}
-      >
-        {icon}
-      </Box>
-      <Typography variant="h3">{title}</Typography>
-      <Typography color="text.secondary" variant="body2" sx={{ maxWidth: 360 }}>
+    <div className="flex min-h-[230px] flex-col items-center justify-center gap-3 px-6 text-center">
+      <div className="grid place-items-center text-muted">{icon}</div>
+      <h2 className="text-base font-semibold text-ink">{title}</h2>
+      <p className="max-w-[360px] text-sm leading-5 text-muted">
         {description}
-      </Typography>
+      </p>
       {actionLabel && onAction && (
-        <Button
+        <button
           onClick={onAction}
-          variant="outlined"
-          size="small"
-          sx={{ mt: 1 }}
+          className="mt-1 h-9 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:bg-slate-50"
         >
           {actionLabel}
-        </Button>
+        </button>
       )}
-    </Stack>
+    </div>
   );
 }

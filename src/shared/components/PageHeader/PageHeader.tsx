@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Box, Breadcrumbs, Link, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
 export type BreadcrumbItem = { label: string; to?: string };
@@ -16,50 +15,33 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <Stack
-      direction={{ xs: "column", sm: "row" }}
-      sx={{
-        justifyContent: "space-between",
-        alignItems: { xs: "stretch", sm: "flex-end" },
-        gap: 2,
-      }}
-    >
-      <Box>
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="min-w-0">
         {breadcrumbs.length > 0 && (
-          <Breadcrumbs aria-label="Breadcrumb" sx={{ mb: 1, fontSize: 12 }}>
+          <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-2 text-xs text-muted">
             {breadcrumbs.map((item, index) =>
               item.to ? (
-                <Link
+                <RouterLink
                   key={`${item.label}-${index}`}
-                  component={RouterLink}
-                  underline="hover"
-                  color="inherit"
                   to={item.to}
+                  className="hover:text-ink hover:underline"
                 >
                   {item.label}
-                </Link>
+                </RouterLink>
               ) : (
-                <Typography
-                  key={`${item.label}-${index}`}
-                  color="text.secondary"
-                  sx={{ fontSize: 12 }}
-                >
+                <span key={`${item.label}-${index}`}>
                   {item.label}
-                </Typography>
+                </span>
               ),
             )}
-          </Breadcrumbs>
+          </nav>
         )}
-        <Typography component="h1" variant="h1">
+        <h1 className="font-display text-[22px] font-semibold leading-[1.35] tracking-[-0.025em] text-ink">
           {title}
-        </Typography>
-        {subtitle && (
-          <Typography color="text.secondary" variant="body2" sx={{ mt: 0.5 }}>
-            {subtitle}
-          </Typography>
-        )}
-      </Box>
-      {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
-    </Stack>
+        </h1>
+        {subtitle && <p className="mt-1 text-[13px] leading-5 text-muted">{subtitle}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </header>
   );
 }

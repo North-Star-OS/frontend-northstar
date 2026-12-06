@@ -34,13 +34,12 @@ describe("FilterBar", () => {
         </Routes>
       </MemoryRouter>,
     );
-    await user.type(screen.getByRole("textbox", { name: "Search" }), "Cedar");
+    await user.type(screen.getByRole("searchbox", { name: "Search" }), "Cedar");
     expect(screen.getByLabelText("Current URL")).toHaveTextContent("q=Cedar");
     expect(screen.getByLabelText("Current URL")).not.toHaveTextContent(
       "page=4",
     );
-    await user.click(screen.getByRole("combobox", { name: "Type" }));
-    await user.click(await screen.findByRole("option", { name: "School" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Type" }), "school");
     expect(screen.getByLabelText("Current URL")).toHaveTextContent(
       "type=school",
     );

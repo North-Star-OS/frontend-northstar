@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Alert, Link } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
 export function InstitutionLayout({
@@ -11,22 +10,12 @@ export function InstitutionLayout({
 }) {
   return (
     <>
-      <Alert
-        severity="info"
-        icon={false}
-        sx={{
-          mb: 2,
-          border: "1px solid",
-          borderColor: "divider",
-          bgcolor: "background.paper",
-          color: "text.primary",
-        }}
-      >
+      <div role="status" className="mb-4 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink">
         Viewing <strong>{institutionName}</strong>
-        <Link component={RouterLink} to="/admin" sx={{ ml: 1 }}>
+        <RouterLink to="/admin" className="ml-2 font-semibold text-brand hover:underline">
           Back to platform
-        </Link>
-      </Alert>
+        </RouterLink>
+      </div>
       {children}
     </>
   );

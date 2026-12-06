@@ -1,5 +1,4 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
-import { Button, Container, Stack, Typography } from "@mui/material";
 
 type Props = { children: ReactNode };
 type State = { hasError: boolean };
@@ -18,21 +17,13 @@ export class RouteErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <Container maxWidth="sm">
-          <Stack spacing={2} sx={{ py: 12 }}>
-            <Typography variant="h1">Something went wrong</Typography>
-            <Typography color="text.secondary">
-              The page could not be displayed. Try loading it again.
-            </Typography>
-            <Button
-              variant="contained"
-              onClick={() => window.location.reload()}
-              sx={{ alignSelf: "flex-start" }}
-            >
-              Reload page
-            </Button>
-          </Stack>
-        </Container>
+        <main className="mx-auto max-w-3xl px-4 py-24 sm:px-6">
+          <div className="space-y-4">
+            <h1 className="font-display text-[22px] font-semibold leading-[1.35] tracking-tight text-ink">Something went wrong</h1>
+            <p className="text-sm leading-6 text-muted">The page could not be displayed. Try loading it again.</p>
+            <button type="button" onClick={() => window.location.reload()} className="h-10 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:bg-brand/90">Reload page</button>
+          </div>
+        </main>
       );
     }
     return this.props.children;

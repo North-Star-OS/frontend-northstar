@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Stack, Typography } from "@mui/material";
 
 export function FormSection({
   title,
@@ -11,16 +10,12 @@ export function FormSection({
   children: ReactNode;
 }) {
   return (
-    <Stack component="section" spacing={2.5}>
-      <Stack spacing={0.5}>
-        <Typography variant="h3">{title}</Typography>
-        {description && (
-          <Typography color="text.secondary" variant="body2">
-            {description}
-          </Typography>
-        )}
-      </Stack>
+    <section className="space-y-5">
+      <div className="space-y-1">
+        <h2 className="text-base font-semibold leading-6 text-ink">{title}</h2>
+        {description && <p className="text-sm leading-5 text-muted">{description}</p>}
+      </div>
       {children}
-    </Stack>
+    </section>
   );
 }
